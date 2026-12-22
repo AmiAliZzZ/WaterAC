@@ -1,4 +1,4 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 Peds = {
     'a_c_deer',
     'a_c_cat_01',

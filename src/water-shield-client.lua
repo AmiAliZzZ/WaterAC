@@ -1,4 +1,4 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 local S = WATERAC.Shield
 
 RegisterNetEvent("WATERAC:syncProtection", function(key, value)
@@ -110,4 +110,13 @@ CreateThread(function()
         end
         Wait(sleep)
     end
+end)
+
+RegisterNetEvent("WATERAC:accessData", function(data)
+    SendNUIMessage({ action = "access", data = data })
+end)
+
+RegisterNUICallback("access", function(data, cb)
+    TriggerServerEvent("WATERAC:access", data.type, data.value)
+    cb("ok")
 end)

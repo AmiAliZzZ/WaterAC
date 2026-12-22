@@ -1,4 +1,4 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 Explosion = {
     [0] = { NAME = "Grenade", Log = true, Punishment = "BAN" },
     [1] = { NAME = "GrenadeLauncher", Log = true, Punishment = "BAN" },

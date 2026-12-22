@@ -1,4 +1,4 @@
-/* WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0 */
+/* WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE */
 *{box-sizing:border-box;margin:0;border-radius:0}
 body{font-family:Bahnschrift,'Segoe UI',sans-serif;color:#e6f6ff;height:100vh;display:grid;place-items:center;background:transparent}
 main{width:min(1100px,94vw);height:min(680px,90vh);display:grid;grid-template-columns:210px 1fr;background:#041b33;border:2px solid #1596e6}
@@ -46,3 +46,5 @@ main{height:min(720px,94vh)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4fd8ff,#1178c9);border:3px solid #03111f}
 ::-webkit-scrollbar-thumb:hover{background:#7fe0ff}
 ::-webkit-scrollbar-corner{background:#03111f}
+.wide{width:100%;margin-bottom:12px}
+.bar input{flex:1;min-width:0}

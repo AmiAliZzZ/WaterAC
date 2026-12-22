@@ -1,7 +1,7 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 WATERAC              = {}
 
-WATERAC.Version      = "8.1.0"
+WATERAC.Version      = "8.2.0"
 WATERAC.Repository   = "https://github.com/AmiAliZzZ/WATERAC"
 WATERAC.VersionURL   = "https://raw.githubusercontent.com/AmiAliZzZ/WATERAC/main/version.txt"
 
@@ -31,26 +31,17 @@ WATERAC.ScreenShot               = {
     Quality = 1
 }
 
-WATERAC.Connection               = {
+WATERAC.WhitelistMode = false
+
+WATERAC.Connection = {
+    UseDeferrals = true,
+    CheckingSeconds = 6,
+    DotDelayMs = 500,
+    CheckingText = "[WaterAC] is Checking",
+    WhitelistMessage = "[WaterAC] this server enabled Whitelist MODE.",
+    ShowIdentifierOnReject = true,
     AntiBlackListName = true,
-    AntiVPN           = false,
-    HideIP            = true,
-
-    UseDeferrals      = true,
-    DeferralMode      = "card",
-    DeferralDelayMs   = 1200,
-    DeferralStepMs    = 120,
-    AdaptiveCard      = true,
-
-    ShowConnectUI     = true,
-    ShowProblemCard   = true,
-    ProblemOnlyMode   = false,
-
-    PresentCardOnce   = false,
-    PresentCardHoldMs = 900,
-    CardTitle         = "WATERAC SECURITY",
-    VisualStepMs      = 320,
-    ConnectHoldMs     = 1200
+    AntiVPN = false,
 }
 
 WATERAC.ServerRuntime            = {

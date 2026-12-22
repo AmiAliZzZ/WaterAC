@@ -1,4 +1,4 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 CREATE TABLE IF NOT EXISTS `waterac_admin` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `identifier` varchar(128) NOT NULL,
@@ -40,4 +40,12 @@ CREATE TABLE IF NOT EXISTS `waterac_whitelist` (
   `player_name` varchar(128) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_waterac_whitelist_identifier` (`identifier`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS `waterac_access` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `identifier` varchar(128) NOT NULL,
+  `player_name` varchar(128) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_waterac_access_identifier` (`identifier`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

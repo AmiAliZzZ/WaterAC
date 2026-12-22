@@ -1,4 +1,4 @@
-<!-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0 -->
+<!-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE -->
 <h1 align="center"><img src="ui/assists/logo.png" alt="" height="30"> <b>WaterAC</b></h1>
 
 <p align="center"><b><a href="https://github.com/AmiAliZzZ/WATERAC">GitHub</a> | <a href="https://discord.gg/qjXy8Sdh3A">Discord</a></b></p>
@@ -18,6 +18,8 @@ WaterAC is a free FiveM anti-cheat for ESX, QBCore and standalone servers.
 ![Teleport](screenshots/teleport.png)
 
 ![Bans](screenshots/bans.png)
+
+![Server access](screenshots/access.png)
 
 ### 🛡️ Features
 
@@ -106,6 +108,10 @@ Settings are in `configs/`. Build the panel with `cd web && npm install && npx v
 | `wateracunban [Ban ID]` | Remove a ban |
 
 
+### 🔒 Whitelist mode
+
+Turn it on in the panel under Server access, or set `WATERAC.WhitelistMode` in the config. The checking time is `WATERAC.Connection.CheckingSeconds`.
+
 ### 🔖 Version
 
 The console and panel read `version.txt` from [the repository](https://github.com/AmiAliZzZ/WATERAC).
@@ -113,3 +119,7 @@ The console and panel read `version.txt` from [the repository](https://github.co
 ### 💬 Support
 
 [Join the Discord](https://discord.gg/qjXy8Sdh3A)
+
+### 📜 License
+
+AGPL-3.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -1,10 +1,10 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 fx_version 'cerulean'
 game 'gta5'
 
 author 'AmirALiZzZ'
 description 'WATERAC hardened anti-cheat and admin UI'
-version '8.1.0'
+version '8.2.0'
 repository 'https://github.com/AmiAliZzZ/WATERAC'
 
 ui_page 'ui/index.html'

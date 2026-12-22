@@ -1,9 +1,10 @@
-// WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+// WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createApp } from 'vue'
 import Protections from './Protections.vue'
 import { nui } from './nui'
+import Access from './Access.vue'
 import './style.css'
 
 const records = {
@@ -17,7 +18,7 @@ const actions = {
   Vehicle: [['repairVehicle', 'Repair'], ['cleanVehicle', 'Clean'], ['maxVehicleMods', 'Max upgrades'], ['deleteCurrentVehicle', 'Delete current']],
   Server: [['delete_vehicles', 'Delete all vehicles'], ['delete_peds', 'Delete all peds'], ['delete_objects', 'Delete all objects'], ['delete_all_entity', 'Delete everything']],
 }
-const tabs = ['Dashboard', 'Players', 'Protections', 'Self', 'Vehicle', 'Teleport', 'Server', ...Object.keys(records)]
+const tabs = ['Dashboard', 'Players', 'Server access', 'Protections', 'Self', 'Vehicle', 'Teleport', 'Server', ...Object.keys(records)]
 
 function useMessage(handler) {
   useEffect(() => {
@@ -61,6 +62,7 @@ function Players() {
       <input placeholder="Reason for kick or ban" value={reason} onChange={e => setReason(e.target.value)} />
       <div className="grid" key={picked.id}>
         {[['spectate', 'Spectate'], ['gotoPlayer', 'Go to'], ['bringPlayer', 'Bring'], ['addToAdmin', 'Make admin'], ['addToWhiteList', 'Whitelist'], ['addToUnban', 'Allow unban']].map(([n, l]) => <Act key={n} name={n} data={data}>{l}</Act>)}
+        <Act name="access" data={{ type: 'addPlayer', value: +picked.id }}>Allow join</Act>
         <Act danger name="kickPlayer" data={data}>Kick</Act><Act danger name="ban" data={data}>Ban</Act>
       </div>
     </div> : <p>Select a player to manage them.</p>}
@@ -98,12 +100,12 @@ function Teleport() {
     {live && <p className="coords">{JSON.stringify(live)}</p>}
   </>
 }
-function VueHost() {
+function VueHost({ view }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = document.createElement('div')
     ref.current.appendChild(el)
-    const app = createApp(Protections)
+    const app = createApp(view)
     app.mount(el)
     return () => { app.unmount(); el.remove() }
   }, [])
@@ -155,7 +157,8 @@ function Panel() {
       <div className="body" key={tab}>
         {tab === 'Dashboard' && <Dashboard />}
         {tab === 'Players' && <Players />}
-        {tab === 'Protections' && <VueHost />}
+        {tab === 'Protections' && <VueHost view={Protections} />}
+        {tab === 'Server access' && <VueHost view={Access} />}
         {tab === 'Teleport' && <Teleport />}
         {tab === 'Vehicle' && <Spawn />}
         {actions[tab] && <div className="grid">{actions[tab].map(([n, l]) => <Act key={n} name={n} danger={tab === 'Server' || n === 'suicide'}>{l}</Act>)}</div>}

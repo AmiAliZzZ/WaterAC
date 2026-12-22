@@ -1,4 +1,4 @@
--- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | based on FIREAC (c) Amirreza Jaberi | AGPL-3.0
+-- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 local S = WATERAC.Shield
 local counters, beats, joins = {}, {}, {}
 local STATE_FILE = "shield-state.json"
@@ -118,8 +118,7 @@ CreateThread(function()
     end
 end)
 
-AddEventHandler("playerConnecting", function(name, _, deferrals)
-    local src = source
+local function localProblem(src, name)
     local ids = table.concat(GetPlayerIdentifiers(src), " ")
     local license = ids:match("license:%w+") or name
     local problem
@@ -143,11 +142,102 @@ AddEventHandler("playerConnecting", function(name, _, deferrals)
         end
     end
     joins[license] = os.time()
-    if problem then
-        deferrals.defer()
-        Wait(0)
-        deferrals.done("[WaterAC] " .. problem)
-        CancelEvent()
+    return problem
+end
+
+local function allowedToJoin(src)
+    local ids = {}
+    for _, identifier in ipairs(GetPlayerIdentifiers(src)) do ids[#ids + 1] = identifier end
+    for _, token in ipairs(WATERAC_TOKENS(src)) do ids[#ids + 1] = "hwid:" .. token end
+    if #ids == 0 then return false end
+    local marks = ("?,"):rep(#ids):sub(1, -2)
+    for _, name in ipairs({ "waterac_access", "waterac_whitelist", "waterac_admin" }) do
+        if MySQL.query.await(("SELECT id FROM %s WHERE identifier IN (%s) LIMIT 1"):format(name, marks), ids)[1] then
+            return true
+        end
+    end
+    return false
+end
+
+local function usingVpn(src)
+    local address = tostring(GetPlayerEndpoint(src) or "")
+    if address == "" or address:find("^127%.") or address:find("^192%.168%.") or address:find("^10%.") then return false end
+    local result, finished = promise.new(), false
+    local function done(value)
+        if finished then return end
+        finished = true
+        result:resolve(value)
+    end
+    PerformHttpRequest("http://ip-api.com/json/" .. address .. "?fields=status,proxy,hosting", function(status, data)
+        local info = status == 200 and data and json.decode(data)
+        done(info and (info.proxy == true or info.hosting == true) or false)
+    end, "GET")
+    SetTimeout(8000, function() done(false) end)
+    return Citizen.Await(result)
+end
+
+local function rejection(src, name)
+    local ok, ban = pcall(WATERAC_INBANLIST, src)
+    if ok and ban and ban[1] then
+        return ("[WaterAC] You are banned.\nReason: %s\nBan ID: #%s"):format(tostring(ban[1].REASON), tostring(ban[1].BANID))
+    end
+    local problem = localProblem(src, name)
+    if problem then return "[WaterAC] " .. problem end
+    if WATERAC.Connection.AntiBlackListName and type(Names) == "table" then
+        for _, blocked in ipairs(Names) do
+            if blocked ~= "" and name:lower():find(tostring(blocked):lower(), 1, true) then
+                return "[WaterAC] Your name contains a blocked term."
+            end
+        end
+    end
+    if WATERAC.WhitelistMode then
+        local checked, allowed = pcall(allowedToJoin, src)
+        if not checked or not allowed then
+            local message = WATERAC.Connection.WhitelistMessage
+            local id = WATERAC_PRIMARY_ID(src)
+            if WATERAC.Connection.ShowIdentifierOnReject and id then message = message .. "\nYour ID: " .. id end
+            return message
+        end
+    end
+    if WATERAC.Connection.AntiVPN and usingVpn(src) then
+        return "[WaterAC] VPN and hosting connections are not allowed."
+    end
+end
+
+AddEventHandler("playerConnecting", function(name, _, deferrals)
+    local src = source
+    local settings = WATERAC.Connection
+    name = tostring(name or "Player")
+    deferrals.defer()
+    Wait(0)
+
+    local finished, message = false, nil
+    CreateThread(function()
+        local ok, result = pcall(rejection, src, name)
+        if ok then
+            message = result
+        else
+            print("[WaterAC] Connection check failed: " .. tostring(result))
+            if WATERAC.WhitelistMode then message = settings.WhitelistMessage end
+        end
+        finished = true
+    end)
+
+    local started, dots = GetGameTimer(), 0
+    local duration = settings.UseDeferrals and (tonumber(settings.CheckingSeconds) or 0) * 1000 or 0
+    local delay = math.max(100, tonumber(settings.DotDelayMs) or 500)
+    while not finished or GetGameTimer() - started < duration do
+        dots = dots % 3 + 1
+        deferrals.update(settings.CheckingText .. ("."):rep(dots))
+        Wait(delay)
+    end
+
+    Wait(0)
+    if message then
+        deferrals.done(message)
+    else
+        pcall(WATERAC_SENDLOG, src, WATERAC.Webhooks.Connect or "", "CONNECT")
+        deferrals.done()
     end
 end)
 
@@ -310,4 +400,36 @@ RegisterNetEvent("WATERAC:getVersion", function()
     WATERAC_FETCH_VERSION(function(version)
         TriggerClientEvent("WATERAC:version", src, { latest = version, installed = WATERAC.Version, repo = WATERAC.Repository })
     end)
+end)
+
+local function sendAccess(src)
+    local rows = MySQL.query.await("SELECT id, identifier, player_name FROM waterac_access ORDER BY id DESC LIMIT 500")
+    TriggerClientEvent("WATERAC:accessData", src, { enabled = WATERAC.WhitelistMode, rows = rows or {} })
+end
+
+local function addAccess(identifier, name)
+    MySQL.query.await("INSERT IGNORE INTO waterac_access (identifier, player_name) VALUES (?, ?)", { identifier, name })
+end
+
+RegisterNetEvent("WATERAC:access", function(action, value)
+    local src = source
+    if not WATERAC_GETADMINS(src) then
+        WATERAC_ACTION(src, WATERAC.AdminMenu.MenuPunishment, "Anti Change Protection", "Unauthorized whitelist request")
+        return
+    end
+    if action == "mode" then
+        WATERAC.WhitelistMode = value == true
+        saved.WhitelistMode = WATERAC.WhitelistMode
+        SaveResourceFile(GetCurrentResourceName(), STATE_FILE, json.encode(saved), -1)
+    elseif action == "add" and type(value) == "string" then
+        local identifier = value:gsub("%s", "")
+        if #identifier <= 128 and identifier:match("^%w+:[%w:]+$") then addAccess(identifier, "Added manually") end
+    elseif action == "addPlayer" then
+        local target = tonumber(value)
+        local identifier = target and GetPlayerName(target) and WATERAC_PRIMARY_ID(target)
+        if identifier then addAccess(identifier, GetPlayerName(target):sub(1, 128)) end
+    elseif action == "remove" and tonumber(value) then
+        MySQL.query.await("DELETE FROM waterac_access WHERE id = ?", { tonumber(value) })
+    end
+    sendAccess(src)
 end)
