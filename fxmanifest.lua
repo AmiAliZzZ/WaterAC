@@ -4,7 +4,7 @@ game 'gta5'
 
 author 'AmirALiZzZ'
 description 'WATERAC hardened anti-cheat and admin UI'
-version '8.2.0'
+version '8.3.0'
 repository 'https://github.com/AmiAliZzZ/WATERAC'
 
 ui_page 'ui/index.html'

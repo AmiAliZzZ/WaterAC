@@ -1,7 +1,7 @@
 -- WaterAC by AmirALiZzZ (github.com/AmirALiZzZ) | AGPL-3.0, see NOTICE
 WATERAC              = {}
 
-WATERAC.Version      = "8.2.0"
+WATERAC.Version      = "8.3.0"
 WATERAC.Repository   = "https://github.com/AmiAliZzZ/WATERAC"
 WATERAC.VersionURL   = "https://raw.githubusercontent.com/AmiAliZzZ/WATERAC/main/version.txt"
 
@@ -42,6 +42,7 @@ WATERAC.Connection = {
     ShowIdentifierOnReject = true,
     AntiBlackListName = true,
     AntiVPN = false,
+    TokenFallback = true,
 }
 
 WATERAC.ServerRuntime            = {

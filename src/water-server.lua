@@ -1274,6 +1274,9 @@ local function installDatabase()
     for statement in sql:gsub("%-%-[^\n]*", ""):gmatch("[^;]+") do
         if statement:find("CREATE TABLE") then MySQL.query.await(statement) end
     end
+    if not MySQL.query.await("SHOW COLUMNS FROM waterac_access LIKE 'tokens'")[1] then
+        MySQL.query.await("ALTER TABLE waterac_access ADD COLUMN tokens longtext DEFAULT NULL")
+    end
 end
 
 MySQL.ready(installDatabase)

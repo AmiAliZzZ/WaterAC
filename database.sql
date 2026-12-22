@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS `waterac_access` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `identifier` varchar(128) NOT NULL,
   `player_name` varchar(128) DEFAULT NULL,
+  `tokens` longtext DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_waterac_access_identifier` (`identifier`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

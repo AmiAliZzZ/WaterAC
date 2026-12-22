@@ -121,14 +121,15 @@ end)
 local function localProblem(src, name)
     local ids = table.concat(GetPlayerIdentifiers(src), " ")
     local license = ids:match("license:%w+") or name
+    local byToken = WATERAC.Connection.TokenFallback and #WATERAC_TOKENS(src) > 0
     local problem
     if WATERAC.AntiFastReconnect and joins[license] and os.time() - joins[license] < S.ReconnectSeconds then
         problem = "Please wait a few seconds before reconnecting."
     elseif WATERAC.AntiLongName and #name > S.MaxNameLength then
         problem = "Your name is too long."
-    elseif WATERAC.AntiNoSteam and not ids:find("steam:") then
+    elseif WATERAC.AntiNoSteam and not byToken and not ids:find("steam:") then
         problem = "Steam is required."
-    elseif WATERAC.AntiNoDiscord and not ids:find("discord:") then
+    elseif WATERAC.AntiNoDiscord and not byToken and not ids:find("discord:") then
         problem = "Discord is required."
     end
     if not problem and WATERAC.AntiNameInjection and (name:find("[<>]") or name:find("~%a~") or name:find("%^%d")) then
@@ -146,9 +147,30 @@ local function localProblem(src, name)
 end
 
 local function allowedToJoin(src)
-    local ids = {}
-    for _, identifier in ipairs(GetPlayerIdentifiers(src)) do ids[#ids + 1] = identifier end
-    for _, token in ipairs(WATERAC_TOKENS(src)) do ids[#ids + 1] = "hwid:" .. token end
+    local ids, tokens = {}, WATERAC_TOKENS(src)
+    for _, identifier in ipairs(GetPlayerIdentifiers(src)) do
+        ids[#ids + 1] = identifier
+        if identifier:sub(1, 8) == "discord:" then ids[#ids + 1] = identifier:sub(9) end
+    end
+
+    if #ids > 0 then
+        local marks = ("?,"):rep(#ids):sub(1, -2)
+        local row = MySQL.query.await(("SELECT id FROM waterac_access WHERE identifier IN (%s) LIMIT 1"):format(marks), ids)[1]
+        if row then
+            if #tokens > 0 then
+                MySQL.query.await("UPDATE waterac_access SET tokens = ? WHERE id = ?", { json.encode(tokens), row.id })
+            end
+            return true
+        end
+    end
+
+    for _, token in ipairs(tokens) do
+        ids[#ids + 1] = "hwid:" .. token
+        if MySQL.query.await("SELECT id FROM waterac_access WHERE tokens LIKE ? LIMIT 1", { '%"' .. token .. '"%' })[1] then
+            return true
+        end
+    end
+
     if #ids == 0 then return false end
     local marks = ("?,"):rep(#ids):sub(1, -2)
     for _, name in ipairs({ "waterac_access", "waterac_whitelist", "waterac_admin" }) do
@@ -407,8 +429,9 @@ local function sendAccess(src)
     TriggerClientEvent("WATERAC:accessData", src, { enabled = WATERAC.WhitelistMode, rows = rows or {} })
 end
 
-local function addAccess(identifier, name)
-    MySQL.query.await("INSERT IGNORE INTO waterac_access (identifier, player_name) VALUES (?, ?)", { identifier, name })
+local function addAccess(identifier, name, tokens)
+    MySQL.query.await("INSERT INTO waterac_access (identifier, player_name, tokens) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE player_name = VALUES(player_name), tokens = COALESCE(VALUES(tokens), tokens)",
+        { identifier, name, tokens and json.encode(tokens) or nil })
 end
 
 RegisterNetEvent("WATERAC:access", function(action, value)
@@ -427,7 +450,7 @@ RegisterNetEvent("WATERAC:access", function(action, value)
     elseif action == "addPlayer" then
         local target = tonumber(value)
         local identifier = target and GetPlayerName(target) and WATERAC_PRIMARY_ID(target)
-        if identifier then addAccess(identifier, GetPlayerName(target):sub(1, 128)) end
+        if identifier then addAccess(identifier, GetPlayerName(target):sub(1, 128), WATERAC_TOKENS(target)) end
     elseif action == "remove" and tonumber(value) then
         MySQL.query.await("DELETE FROM waterac_access WHERE id = ?", { tonumber(value) })
     end

@@ -112,6 +112,8 @@ Settings are in `configs/`. Build the panel with `cd web && npm install && npx v
 
 Turn it on in the panel under Server access, or set `WATERAC.WhitelistMode` in the config. The checking time is `WATERAC.Connection.CheckingSeconds`.
 
+In whitelist mode every identifier of the player is checked first, then every HWID token. A missing Discord or Steam identifier never rejects a player who has a token (`WATERAC.Connection.TokenFallback`).
+
 ### 🔖 Version
 
 The console and panel read `version.txt` from [the repository](https://github.com/AmiAliZzZ/WATERAC).
