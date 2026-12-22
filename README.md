@@ -113,7 +113,3 @@ The console and panel read `version.txt` from [the repository](https://github.co
 ### 💬 Support
 
 [Join the Discord](https://discord.gg/qjXy8Sdh3A)
-
-### 📜 License
-
-AGPL-3.0. Based on [FIREAC](https://github.com/AmirrezaJaberi/FIREAC) by Amirreza Jaberi.
